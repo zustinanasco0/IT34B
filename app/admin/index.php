@@ -39,6 +39,54 @@ if ($section === 'activity-logs'){
     $sessions = $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
+
+if($action === 'export') {
+    if($section === 'activity-logs') {
+         
+    $stmt = $pdo->query("
+        SELECT * 
+        FROM activity_logs
+        ORDER BY activity_log_created_at DESC
+    ");
+
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    logactivity($pdo, $_SESSION['user_id'], 
+    $_SESSION['user_email'], 
+    'Export_Activity_Logs', 
+    'Success'
+    );
+    exportCsv(
+        'activity_logs',
+        [
+            'Record ID',
+            'User ID',
+            'User Email',
+            'Action',
+            'Status',
+            'IP Address',
+            'User Agent',
+            'Date & Time'
+        ],
+        $rows
+    );
+
+
+
+}
+
+
+ }
+
+
+
+
+
+
+
+
+
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -65,6 +113,12 @@ if ($section === 'activity-logs'){
     </nav>
 
     <?php if ($section === 'activity-logs'): ?>
+
+        <h4>
+            <a href="index.php?section=activity-logs&amp;action=export">
+                Export CSV
+            </a>
+        </h4>
 
         <h4>Activity Logs</h4>
 

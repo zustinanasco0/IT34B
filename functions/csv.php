@@ -1,33 +1,27 @@
 <?php
 
-function exportCsv(string $filename, array $headers, array $headers, array $rows): void 
-
+function exportCsv(string $filename, array $headers, array $rows): void
 {
-
-
-if (ob_get_level()) {
+    if (ob_get_level()) {
         ob_end_clean();
     }
 
     $safeName = preg_replace('/[^A-Za-z0-9_\-]/', '_', $filename);
     $safeName .= '_' . date('Y-m-d_His') . '.csv';
 
-
     header('Content-Type: text/csv; charset=UTF-8');
     header('Content-Disposition: attachment; filename="' . $safeName . '"');
     header('Pragma: no-cache');
     header('Expires: 0');
 
-
     $out = fopen('php://output', 'w');
-    fwrite($out, "\xEF\xBB\xBF"); 
+    fwrite($out, "\xEF\xBB\xBF");
     fputcsv($out, $headers);
 
-    foreach ($data as $row) {
+    foreach ($rows as $row) {
         fputcsv($out, $row);
     }
 
     fclose($out);
-
-    exit; 
+    exit;
 }
