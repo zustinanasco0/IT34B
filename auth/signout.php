@@ -12,7 +12,7 @@ $_SESSION = [];
 
 session_destroy();
 
-header('Location: ' . BASE_URL . '/index.php')
+header('Location: ' . BASE_URL . '/index.php') ;
 
 
 ?>
