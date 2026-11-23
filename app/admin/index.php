@@ -74,6 +74,75 @@ if($action === 'export') {
 
 
 }
+if ($section === 'activity-logs'){
+        // Activity Logs Query
+        $stmt = $pdo->query("
+        SELECT * 
+
+            us.session_id,
+            us.user_id,
+            u.user_username,
+            u.user_email,
+            u.user_role,
+            us.session_start,
+            us.session_end,
+            us.session_duration
+
+        FROM user_sessions us
+        INNER JOIN users u
+            ON us.user_id = u.user_id
+        ORDER BY session_start DESC
+    ");
+
+    $activities = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    logactivity($pdo, $_SESSION['user_id'], 
+    $_SESSION['user_email'],
+    'Export_User_Sessions', 
+    'Success'
+
+    );
+
+    foreach($rows as &$r) {
+        $r['session_end'] = $r['session_end'] ?? 'Active';
+
+        if ($r['session_duration'] !== null) {
+            $s = (int) $r['session_duration'];
+            $hours = floor($s / 3600);
+            $minutes = floor(($s % 3600) / 60);
+            $seconds = $s % 60;
+            $r['session_duration'] = sprintf(
+                '%02d hr %02d min %02d sec',
+                 $hours, $minutes, $seconds
+                 
+                 );
+        } else {
+            $r['session_duration'] = 'Active';
+        }
+
+        unset($r);
+
+
+        exportCsv(
+            'user_sessions',
+            [
+                'Session ID',
+                'User ID',
+                'Username',
+                'Email',
+                'Role',
+                'Session Start',
+                'Session End',
+                'Duration'
+            ],
+            $rows
+        );
+           
+
+}
+
+
+ }
 
 
  }
@@ -187,6 +256,11 @@ if($action === 'export') {
 
         <h4>User Sessions</h4>
 
+         <a href="index.php?section=activity-logs&amp;action=export">
+                Export CSV
+
+
+            </a>
         <table>
 
             <thead>
