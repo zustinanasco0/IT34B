@@ -105,7 +105,14 @@ if($_SERVER['REQUEST_METHOD'] === 'POST'){
     <?php endif; ?>
 
         
-    
+    <hr>
+<a href="<?= BASE_URL ?>/auth/google-redirect.php" class="btn btn-primary">
+    Sign in with Google
+</a>
+
+<?php if (($_GET['error'] ?? '') === 'oauth'): ?>
+    <p>Google sign-in failed. Please try again.</p>
+<?php endif; ?>
 
 
 
